@@ -22,12 +22,47 @@ const getUserController = async (req, res) => {
 // Update user profile
 const updateProfileController = async (req, res) => {
   try {
-    const { name, phone, address } = req.body;
-    const user = await User.findByIdAndUpdate(
-      req.user.id,
-      { name, phone, address },
-      { new: true }
-    ).select("-password");
+    const targetUserId = req.params.userId || req.body.userId || req.user.id;
+    const allowedFields = ["name", "phone", "address", "email", "isAdmin", "isDoctor", "isBlocked"];
+    const updateData = {};
+
+    for (const field of allowedFields) {
+      if (Object.prototype.hasOwnProperty.call(req.body, field)) {
+        updateData[field] = req.body[field];
+      }
+    }
+
+    if (Object.keys(updateData).length === 0) {
+      return res.status(400).json({
+        success: false,
+        message: "No valid profile fields were provided",
+      });
+    }
+
+    if (!req.user.isAdmin) {
+      const allowedSelfFields = ["name", "phone", "address"];
+      const hasRestrictedField = Object.keys(updateData).some(
+        (field) => !allowedSelfFields.includes(field)
+      );
+
+      if (hasRestrictedField) {
+        return res.status(403).json({
+          success: false,
+          message: "You can only update your basic profile details",
+        });
+      }
+    }
+
+    const user = await User.findByIdAndUpdate(targetUserId, updateData, {
+      new: true,
+    }).select("-password");
+
+    if (!user) {
+      return res.status(404).json({
+        success: false,
+        message: "User not found",
+      });
+    }
 
     res
       .status(200)

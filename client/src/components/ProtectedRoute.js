@@ -36,6 +36,10 @@ const ProtectedRoute = ({ children }) => {
     return <Navigate to="/login" replace />;
   }
 
+  if (token && !user) {
+    return null;
+  }
+
   return children;
 };
 

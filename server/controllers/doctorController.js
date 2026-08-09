@@ -39,11 +39,35 @@ const getDoctorByIdController = async (req, res) => {
 // Update doctor profile
 const updateDoctorProfileController = async (req, res) => {
   try {
-    const doctor = await Doctor.findOneAndUpdate(
-      { userId: req.user.id },
-      { ...req.body },
+    const targetDoctorId = req.params.doctorId || req.body.doctorId;
+    const currentDoctor = targetDoctorId
+      ? await Doctor.findById(targetDoctorId)
+      : await Doctor.findOne({ userId: req.user.id });
+
+    if (!currentDoctor) {
+      return res.status(404).json({
+        success: false,
+        message: "Doctor profile not found",
+      });
+    }
+
+    if (!req.user.isAdmin && currentDoctor.userId.toString() !== req.user.id) {
+      return res.status(403).json({
+        success: false,
+        message: "You can only update your own doctor profile",
+      });
+    }
+
+    const updateData = { ...req.body };
+    delete updateData.doctorId;
+    delete updateData.userId;
+
+    const doctor = await Doctor.findByIdAndUpdate(
+      targetDoctorId || currentDoctor._id,
+      updateData,
       { new: true }
     );
+
     res.status(200).json({ success: true, message: "Profile updated", data: doctor });
   } catch (error) {
     res

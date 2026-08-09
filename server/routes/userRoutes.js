@@ -16,7 +16,7 @@ const {
 router.get("/get-user", authMiddleware, getUserController);
 
 // PUT /api/v1/user/update-profile
-router.put("/update-profile", authMiddleware, updateProfileController);
+router.put("/update-profile/:userId?", authMiddleware, updateProfileController);
 
 // POST /api/v1/user/apply-doctor
 router.post("/apply-doctor", authMiddleware, applyDoctorController);

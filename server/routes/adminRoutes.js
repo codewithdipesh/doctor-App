@@ -9,6 +9,7 @@ const {
   rejectDoctorController,
   blockUserController,
   getAllAppointmentsController,
+  updateAppointmentController,
 } = require("../controllers/adminController");
 
 // GET /api/v1/admin/get-all-users
@@ -28,5 +29,13 @@ router.put("/block-user/:userId", authMiddleware, adminMiddleware, blockUserCont
 
 // GET /api/v1/admin/get-all-appointments
 router.get("/get-all-appointments", authMiddleware, adminMiddleware, getAllAppointmentsController);
+
+// PUT /api/v1/admin/update-appointment/:appointmentId
+router.put(
+  "/update-appointment/:appointmentId",
+  authMiddleware,
+  adminMiddleware,
+  updateAppointmentController
+);
 
 module.exports = router;

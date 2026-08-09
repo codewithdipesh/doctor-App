@@ -15,6 +15,7 @@ import Profile from "./pages/Profile";
 // Admin pages
 import AdminDoctors from "./pages/admin/AdminDoctors";
 import AdminUsers from "./pages/admin/AdminUsers";
+import AdminAppointments from "./pages/admin/AdminAppointments";
 
 // Doctor pages
 import DoctorAppointments from "./pages/doctor/DoctorAppointments";
@@ -118,6 +119,14 @@ function App() {
             element={
               <ProtectedRoute>
                 <AdminUsers />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/admin/appointments"
+            element={
+              <ProtectedRoute>
+                <AdminAppointments />
               </ProtectedRoute>
             }
           />

@@ -1,18 +1,31 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import { Link, useNavigate, useLocation } from "react-router-dom";
-import { useSelector } from "react-redux";
+import { useSelector, useDispatch } from "react-redux";
+import { clearUser } from "../redux/features/userSlice";
 import "../styles/Layout.css";
 
 const Layout = ({ children }) => {
   const { user } = useSelector((state) => state.user);
+  const dispatch = useDispatch();
   const navigate = useNavigate();
   const location = useLocation();
   const [collapsed, setCollapsed] = useState(false);
+  const [theme, setTheme] = useState(
+    localStorage.getItem("theme") || "light"
+  );
+
+  useEffect(() => {
+    document.documentElement.dataset.theme = theme;
+    localStorage.setItem("theme", theme);
+  }, [theme]);
+
+  const toggleTheme = () => {
+    setTheme((prev) => (prev === "light" ? "dark" : "light"));
+  };
 
   const userMenu = [
-    { name: "Home", path: "/", icon: "fa-solid fa-house" },
+    { name: "Doctors", path: "/", icon: "fa-solid fa-house" },
     { name: "Appointments", path: "/appointments", icon: "fa-solid fa-list" },
-    { name: "Apply Doctor", path: "/apply-doctor", icon: "fa-solid fa-user-doctor" },
     { name: "Profile", path: "/profile", icon: "fa-solid fa-user" },
   ];
 
@@ -20,11 +33,11 @@ const Layout = ({ children }) => {
     { name: "Home", path: "/", icon: "fa-solid fa-house" },
     { name: "Doctors", path: "/admin/doctors", icon: "fa-solid fa-user-doctor" },
     { name: "Users", path: "/admin/users", icon: "fa-solid fa-users" },
+    { name: "Appointments", path: "/admin/appointments", icon: "fa-solid fa-list" },
     { name: "Profile", path: "/profile", icon: "fa-solid fa-user" },
   ];
 
   const doctorMenu = [
-    { name: "Home", path: "/", icon: "fa-solid fa-house" },
     { name: "Appointments", path: "/doctor/appointments", icon: "fa-solid fa-list" },
     { name: "Profile", path: "/doctor/profile", icon: "fa-solid fa-user" },
   ];
@@ -37,6 +50,7 @@ const Layout = ({ children }) => {
 
   const handleLogout = () => {
     localStorage.removeItem("token");
+    dispatch(clearUser());
     navigate("/login");
   };
 
@@ -60,15 +74,14 @@ const Layout = ({ children }) => {
           {getMenu().map((item) => {
             const isActive = location.pathname === item.path;
             return (
-              <div
+              <Link
                 key={item.name}
+                to={item.path}
                 className={`menu-item ${isActive ? "active" : ""}`}
               >
-                <Link to={item.path}>
-                  <i className={item.icon}></i>
-                  {!collapsed && <span>{item.name}</span>}
-                </Link>
-              </div>
+                <i className={item.icon}></i>
+                {!collapsed && <span>{item.name}</span>}
+              </Link>
             );
           })}
         </div>
@@ -86,12 +99,16 @@ const Layout = ({ children }) => {
         {/* Header */}
         <div className="header">
           <div className="header-left">
-            <h6 className="mb-0 text-muted">
-              Welcome, {user?.name || "User"}
-            </h6>
+            <div>
+              <h6 className="mb-0 text-muted">Welcome, {user?.name || "User"}</h6>
+              <small className="text-muted">{user?.isAdmin ? "Admin Portal" : user?.isDoctor ? "Doctor Dashboard" : "Patient Portal"}</small>
+            </div>
           </div>
           <div className="header-right d-flex align-items-center gap-3">
-            <Link to="/notifications" className="position-relative">
+            <button className="theme-toggle" onClick={toggleTheme} aria-label="Toggle theme">
+              <i className={`fa-solid ${theme === "light" ? "fa-moon" : "fa-sun"}`}></i>
+            </button>
+            <Link to="/notifications" className="position-relative notification-link">
               <i className="fa-solid fa-bell fs-5"></i>
               {unreadNotifications > 0 && (
                 <span className="badge bg-danger notification-badge">

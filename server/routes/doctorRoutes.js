@@ -18,7 +18,7 @@ router.get("/get-doctor-profile", authMiddleware, getDoctorProfileController);
 router.get("/get-doctor-by-id/:doctorId", authMiddleware, getDoctorByIdController);
 
 // PUT /api/v1/doctor/update-doctor-profile
-router.put("/update-doctor-profile", authMiddleware, updateDoctorProfileController);
+router.put("/update-doctor-profile/:doctorId?", authMiddleware, updateDoctorProfileController);
 
 // GET /api/v1/doctor/get-doctor-appointments
 router.get("/get-doctor-appointments", authMiddleware, getDoctorAppointmentsController);

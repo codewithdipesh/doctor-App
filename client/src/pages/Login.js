@@ -4,6 +4,7 @@ import { Link, useNavigate } from "react-router-dom";
 import { useDispatch } from "react-redux";
 import axios from "../utils/axiosInstance";
 import { showLoading, hideLoading } from "../redux/features/alertSlice";
+import { clearUser } from "../redux/features/userSlice";
 
 const Login = () => {
   const navigate = useNavigate();
@@ -11,6 +12,7 @@ const Login = () => {
 
   const onFinish = async (values) => {
     try {
+      dispatch(clearUser());
       dispatch(showLoading());
       const res = await axios.post("/auth/login", values);
       dispatch(hideLoading());
@@ -26,6 +28,15 @@ const Login = () => {
       dispatch(hideLoading());
       message.error(error.response?.data?.message || "Login failed");
     }
+  };
+
+  const handleAdminLogin = async () => {
+    const adminCredentials = {
+      email: process.env.REACT_APP_ADMIN_EMAIL || "admin@doctorapp.com",
+      password: process.env.REACT_APP_ADMIN_PASSWORD || "admin123456",
+    };
+
+    await onFinish(adminCredentials);
   };
 
   return (
@@ -56,6 +67,10 @@ const Login = () => {
 
           <Button type="primary" htmlType="submit" block size="large">
             Login
+          </Button>
+
+          <Button type="default" block size="large" style={{ marginTop: 10 }} onClick={handleAdminLogin}>
+            Login as Admin
           </Button>
         </Form>
 

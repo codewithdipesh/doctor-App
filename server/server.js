@@ -2,15 +2,53 @@ const express = require("express");
 const cors = require("cors");
 const morgan = require("morgan");
 const dotenv = require("dotenv");
+const bcrypt = require("bcryptjs");
 const connectDB = require("./config/db");
+const User = require("./models/userModel");
 
 // Load env vars
 dotenv.config();
 
-// Connect to MongoDB
-connectDB();
-
 const app = express();
+
+const ensureDefaultAdmin = async () => {
+  try {
+    const adminEmail = process.env.ADMIN_EMAIL || "admin@doctorapp.com";
+    const adminPassword = process.env.ADMIN_PASSWORD || "admin123456";
+
+    let adminUser = await User.findOne({ email: adminEmail });
+    if (!adminUser) {
+      adminUser = await User.findOne({ isAdmin: true });
+    }
+
+    if (!adminUser) {
+      const hashedPassword = await bcrypt.hash(adminPassword, 10);
+      await User.create({
+        name: "Super Admin",
+        email: adminEmail,
+        password: hashedPassword,
+        isAdmin: true,
+        isDoctor: false,
+      });
+      console.log(`Default admin created: ${adminEmail}`);
+      return;
+    }
+
+    const updates = { isAdmin: true };
+    if (!adminUser.name) {
+      updates.name = "Super Admin";
+    }
+
+    if (!adminUser.password.startsWith("$2")) {
+      updates.password = await bcrypt.hash(adminPassword, 10);
+    }
+
+    await User.findByIdAndUpdate(adminUser._id, updates);
+    console.log(`Admin ready: ${adminUser.email}`);
+  } catch (error) {
+    console.error("Admin bootstrap error:", error.message);
+  }
+};
 
 // Middlewares
 app.use(cors());
@@ -30,6 +68,13 @@ app.get("/", (req, res) => {
 
 const PORT = process.env.PORT || 8080;
 
-app.listen(PORT, () => {
-  console.log(`Server running on port ${PORT}`);
-});
+const startServer = async () => {
+  await connectDB();
+  await ensureDefaultAdmin();
+
+  app.listen(PORT, () => {
+    console.log(`Server running on port ${PORT}`);
+  });
+};
+
+startServer();

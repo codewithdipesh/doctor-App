@@ -8,12 +8,19 @@ const adminMiddleware = (req, res, next) => {
 };
 
 const doctorMiddleware = (req, res, next) => {
-  if (!req.user || !req.user.isDoctor) {
+  if (!req.user) {
     return res
       .status(403)
       .json({ success: false, message: "Access denied: Doctors only" });
   }
-  next();
+
+  if (req.user.isAdmin || req.user.isDoctor) {
+    return next();
+  }
+
+  return res
+    .status(403)
+    .json({ success: false, message: "Access denied: Doctors only" });
 };
 
 module.exports = { adminMiddleware, doctorMiddleware };
