@@ -13,6 +13,12 @@ const app = express();
 
 const ensureDefaultAdmin = async () => {
   try {
+    // Only auto-create default admin when explicitly enabled
+    if (process.env.AUTO_CREATE_ADMIN !== "true") {
+      console.log("AUTO_CREATE_ADMIN not enabled; skipping default admin creation.");
+      return;
+    }
+
     const adminEmail = process.env.ADMIN_EMAIL || "admin@doctorapp.com";
     const adminPassword = process.env.ADMIN_PASSWORD || "admin123456";
 

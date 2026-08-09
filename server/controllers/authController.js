@@ -73,3 +73,33 @@ const loginController = async (req, res) => {
 };
 
 module.exports = { registerController, loginController };
+
+// Register admin (requires MASTER_ADMIN_KEY if set)
+const registerAdminController = async (req, res) => {
+  try {
+    const { name, email, password, masterKey } = req.body;
+
+    if (process.env.MASTER_ADMIN_KEY) {
+      if (!masterKey || masterKey !== process.env.MASTER_ADMIN_KEY) {
+        return res.status(403).json({ success: false, message: "Invalid master key" });
+      }
+    }
+
+    const existingUser = await User.findOne({ email });
+    if (existingUser) {
+      return res.status(400).json({ success: false, message: "Email already registered" });
+    }
+
+    const hashedPassword = await bcrypt.hash(password, 10);
+
+    const newAdmin = new User({ name, email, password: hashedPassword, isAdmin: true, isDoctor: false });
+    await newAdmin.save();
+
+    res.status(201).json({ success: true, message: "Admin registered successfully" });
+  } catch (error) {
+    console.error(error);
+    res.status(500).json({ success: false, message: "Server error", error: error.message });
+  }
+};
+
+module.exports.registerAdminController = registerAdminController;
