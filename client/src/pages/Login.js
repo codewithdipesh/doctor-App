@@ -30,14 +30,7 @@ const Login = () => {
     }
   };
 
-  const handleAdminLogin = async () => {
-    const adminCredentials = {
-      email: process.env.REACT_APP_ADMIN_EMAIL || "admin@doctorapp.com",
-      password: process.env.REACT_APP_ADMIN_PASSWORD || "admin123456",
-    };
-
-    await onFinish(adminCredentials);
-  };
+  
 
   return (
     <div className="auth-page">
@@ -69,9 +62,9 @@ const Login = () => {
             Login
           </Button>
 
-          <Button type="default" block size="large" style={{ marginTop: 10 }} onClick={handleAdminLogin}>
-            Login as Admin
-          </Button>
+          <div style={{ marginTop: 10 }}>
+            <Link to="/admin/register">Admin portal</Link>
+          </div>
         </Form>
 
         <div className="text-center mt-3">
