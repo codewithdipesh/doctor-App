@@ -24,7 +24,9 @@ const Layout = ({ children }) => {
   };
 
   const userMenu = [
-    { name: "Doctors", path: "/", icon: "fa-solid fa-house" },
+    { name: "Home", path: "/", icon: "fa-solid fa-house" },
+    { name: "Doctors", path: "/", icon: "fa-solid fa-stethoscope" },
+    { name: "Apply Doctor", path: "/apply-doctor", icon: "fa-solid fa-user-doctor" },
     { name: "Appointments", path: "/appointments", icon: "fa-solid fa-list" },
     { name: "Profile", path: "/profile", icon: "fa-solid fa-user" },
   ];
