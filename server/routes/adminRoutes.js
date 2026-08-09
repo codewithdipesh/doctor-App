@@ -11,6 +11,7 @@ const {
   getAllAppointmentsController,
   updateAppointmentController,
 } = require("../controllers/adminController");
+const { updateDoctorProfileController } = require("../controllers/doctorController");
 
 // GET /api/v1/admin/get-all-users
 router.get("/get-all-users", authMiddleware, adminMiddleware, getAllUsersController);
@@ -36,6 +37,14 @@ router.put(
   authMiddleware,
   adminMiddleware,
   updateAppointmentController
+);
+
+// PUT /api/v1/admin/update-doctor/:doctorId
+router.put(
+  "/update-doctor/:doctorId",
+  authMiddleware,
+  adminMiddleware,
+  updateDoctorProfileController
 );
 
 module.exports = router;
